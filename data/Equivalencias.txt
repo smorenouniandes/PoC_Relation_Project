@@ -1,0 +1,77 @@
+General
+Buscar y Quitar países, Colombia, Perú, México, Argentina, Uruguay
+Bluetab o Bluetaber
+
+========= Mentees =======
+REAL - SINTÉTICO
+Bluetab - Redstar
+Vanti - Fuel&Gas
+BBVA Colombia - Bankamerica
+Cruz Verde - Pharmacol
+BCP - BCC
+Yape - Yaqui
+Mutual - Equals
+Claro - VMobile
+Banco Popular - Mazebank
+Credicorp - CorporativeMoney
+
+Datos Globant
+Avianca - Ave
+
+======== Mentores ===
+No tendrá Banco Popular
+
+========================================== INFO ADICIONAL ======================
+CAMPOS_MULTIVALOR = {"tecnologias", "nube", "hobby"}
+
+# Lista parametrizable de categorías generales permitidas en 'hobby' (ampliable en cualquier momento):
+HOBBIES_PERMITIDOS = [
+    "tecnologia",
+    "deportes",
+    "viajes",
+    "cuentos",
+    "musica",
+    "naturaleza",
+    "lectura",
+    "videojuegos"
+    "artes visuales"
+    "artes escenicas"
+    "artes plasticas",
+]
+MAX_HOBBIES = 2  # Cantidad máxima de categorías extraídas en 'hobby' (ej. "tecnologia, deportes")
+
+# JERARQUÍA PARAMETRIZABLE para el cruce Mentee -> Mentor:
+JERARQUIA = [
+    "tecnologias",
+    "nube",
+    "hobby",
+    "cliente",
+    "mascotas",
+    "profesion",
+    "ciudad",
+]
+
+=============================================== ASIGNACIÓN DE GENERALIDAD PARA HOBBIES ============
+Artes plásticas
+Se centran en moldear, tallar, pintar o construir objetos físicos: [1, 2, 3]
+•	Escultura: tallado en piedra, madera o mármol, o modelado en arcilla y metal.
+•	Pintura: aplicación de pigmentos (óleo, acuarela, acrílico o mural) sobre lienzo o muros.
+•	Cerámica y alfarería: modelado y cocción de arcilla para crear piezas utilitarias o decorativas.
+•	Grabado: impresión de imágenes sobre superficies mediante técnicas como xilografía, aguafuerte o serigrafía.
+•	Orfebrería: trabajo artístico con metales y piedras preciosas, muy presente en tradiciones como la orfebrería precolombina en Colombia. [1, 2, 3, 4, 5, 6]
+•	
+Artes visuales
+Incluyen todas las disciplinas plásticas tradicionales y suman expresiones contemporáneas, fotográficas o audiovisuales: [1, 2]
+•	Fotografía: captura de imágenes fijas mediante la luz y medios analógicos o digitales.
+•	Cine y videoarte: narración visual en movimiento y experimentación audiovisual.
+•	Arte digital e ilustración digital: obras creadas o intervenidas con herramientas informáticas y pantallas.
+•	Diseño gráfico: composición visual para comunicación, marcas y medios impresos o digitales.
+•	Instalación y arte urbano: montajes espaciales o intervenciones en el entorno urbano, como el grafiti y el muralismo. [1, 2, 3, 4, 5]
+•	
+Artes escénicas
+Se presentan en vivo ante un público en un teatro, calle o espacio escénico: [1, 2]
+•	Teatro: interpretación dramática de historias mediante actuación, texto y puesta en escena.
+•	Danza: expresión artística a través del movimiento corporal y el ritmo, desde el ballet hasta danzas folclóricas como la cumbia o el bambuco.
+•	Música en vivo y ópera: interpretación vocal e instrumental en escena, combinada en la ópera con actuación y escenografía.
+•	Circo y mimo: acrobacia, malabarismo, clown y expresión gestual sin palabras.
+•	Performance: acción artística en vivo donde el cuerpo y el espacio cobran protagonismo. [1, 2, 3]

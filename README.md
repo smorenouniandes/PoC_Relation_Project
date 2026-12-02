@@ -1,66 +1,57 @@
-# PoC_Relation_Project
+# Matching Mentor–Mentee con PLN
 
-Iniciativa de relacionamiento diseñada para conectar personas según sus
-habilidades, proyectos y experiencia, en función de necesidades específicas.
+**ISIS 4221 · Procesamiento de Lenguaje Natural · Proyecto PRO 10**
+Santiago Moreno Rodríguez · David Esteven Galvis Arévalo · Andrés Felipe Peña Castro
 
-Aplicación conversacional (chat) donde describes, en lenguaje natural, un tema o
-necesidad técnica, y el sistema recomienda a las **personas más indicadas** para
-ayudarte, explicando **por qué** y facilitando el **contacto**.
+Mecanismo de emparejamiento entre **mentores** y **mentees** del programa
+New Generation a partir de descripciones textuales de cada persona. Reemplaza el
+emparejamiento manual por un proceso sistemático, explicable y reproducible
+basado en procesamiento de lenguaje natural.
 
-## 🚀 Despliegue con un solo comando
+## Entregable
 
-```bash
-docker compose up --build
+El proyecto es un notebook ejecutable en Google Colab. Hay dos versiones:
+
+| Notebook | Rol |
+|---|---|
+| **`proyecto_matching_mentores_ejecutado.ipynb`** | Versión **con los resultados** (todas las salidas visibles). Es la entrega. |
+| `proyecto_matching_mentores.ipynb` | Versión **limpia** (sin salidas), para volver a ejecutar desde cero. |
+
+## Idea en una línea
+
+```
+texto libre → [LoRA] JSON de perfil → [embeddings + jerarquía] ranking de mentores explicado
 ```
 
-Esto levanta todos los servicios. El backend prepara automáticamente los datos
-sintéticos y los embeddings en el primer arranque (la primera vez descarga el
-modelo de embeddings, puede tardar unos minutos).
+El PLN interviene en dos puntos:
+1. **Extracción de perfiles** (texto → JSON de 8 campos) con *fine-tuning*
+   **LoRA/QLoRA** sobre Qwen2.5-0.5B.
+2. **Representación semántica** con *embeddings* preentrenados, para el matching.
 
-| Servicio | URL |
+## Documentación
+
+| Documento | Contenido |
 |---|---|
-| API (backend) | http://localhost:8000 |
-| Documentación de la API | http://localhost:8000/docs |
-| Frontend (desde el Paso 5) | http://localhost:3000 |
+| [`ARQUITECTURA.md`](./ARQUITECTURA.md) | Arquitectura técnica, stack, flujo del proceso, qué hace cada etapa, diagramas |
+| [`COMO_EJECUTAR.md`](./COMO_EJECUTAR.md) | Pasos para ejecutar el notebook en Colab |
 
-Abre **http://localhost:3000** para usar el chat.
+## Ejecución rápida
 
-> **Primer arranque:** el backend descarga el modelo de embeddings y prepara los
-> datos; puede tardar unos minutos. El frontend queda disponible de inmediato,
-> pero las búsquedas responderán cuando el backend termine de inicializar
-> (revisa `http://localhost:8000/salud`).
+1. Sube `proyecto_matching_mentores.ipynb` a [Colab](https://colab.research.google.com/).
+2. Activa **GPU T4**.
+3. **Ejecutar todo** y sube los archivos `data/train_json.jsonl` y
+   `data/mentors_with_text_json.jsonl` cuando se soliciten.
 
-## 📚 Documentación
+## Estructura
 
-- Ideación y diseño: carpeta [`docs/`](./docs/) (ver [índice](./docs/00-indice.md)).
-- Backend (Python / FastAPI): [`backend/README.md`](./backend/README.md).
-
-## 🧱 Enfoque
-
-PoC ejecutable localmente con implementaciones ligeras, pero con una **capa de
-abstracción** (proveedores de embeddings/LLM, repositorio de datos) que permite
-migrar a producción en **AWS** (Amazon Bedrock, RDS + pgvector, S3) cambiando
-solo la configuración, sin reescribir la lógica.
-
-## 🛠️ Stack
-
-- **Backend:** Python 3.11, FastAPI, sentence-transformers (embeddings locales).
-- **Frontend:** React / Next.js (Paso 5).
-- **Contenedores:** Docker + Docker Compose.
-- **Producción (objetivo):** AWS — Bedrock, RDS (pgvector), S3.
-
-## 🧩 Pasos de construcción
-
-1. ✅ Datos sintéticos
-2. ✅ Ingesta → Perfil de Expertise Unificado + embeddings
-3. ✅ Motor de matching
-4. ✅ API FastAPI + dockerización
-5. ✅ Frontend React/Next (chat + contacto + feedback)
-
-## 💬 Cómo se usa
-
-1. Escribe tu necesidad en lenguaje natural (p. ej. _"optimización de PostgreSQL
-   para reportería"_).
-2. El sistema muestra las personas más indicadas, con su nivel de confianza y una
-   explicación del match.
-3. Pulsa **Contactar** para abrir un correo pre-redactado, y da feedback 👍/👎.
+```
+proyecto_matching_mentores_ejecutado.ipynb   ← entregable (con resultados)
+proyecto_matching_mentores.ipynb             ← versión limpia (sin salidas)
+ARQUITECTURA.md · COMO_EJECUTAR.md · README.md ← documentación
+data/
+├── train_json.jsonl                ← 153 mentees (text + label)
+├── mentors_json.jsonl              ← 20 mentores (solo label)
+├── mentors_with_text_json.jsonl    ← 20 mentores (text sintético + label)
+├── Equivalencias.txt               ← anonimización + jerarquía + reglas
+└── gen_mentor_text.py              ← genera mentors_with_text_json.jsonl
+```

@@ -5,9 +5,9 @@ __pycache__/
 venv/
 *.egg-info/
 
-# Datos generados (sintéticos) — no versionar salidas pesadas
-backend/data/raw/*.json
-backend/data/processed/
+# Resultados de ejecución del notebook (se regeneran en Colab)
+resultados_extraccion/
+resultados_*/
 
 # Entornos / secretos
 .env
@@ -15,3 +15,4 @@ backend/data/processed/
 
 # SO / editores
 .DS_Store
+.ipynb_checkpoints/
