@@ -258,32 +258,70 @@ PRO 10:
 
 ## 8. Resultados
 
-> **Pendiente de completar tras la ejecución en Colab.** Las tablas siguientes
-> se llenan con las salidas reales del notebook (Secciones 2 y 5).
+Resultados de una ejecución completa en Colab (GPU T4). Con 20 ejemplos de
+prueba, las métricas deben leerse como **tendencia**, no como valores exactos.
 
 ### 8.1 Extracción de perfiles (conjunto de prueba, 20 mentees)
 
-| Método      | JSON válido   | Exact match    | NLL            | Perplejidad    | Seg. entrenamiento |
-| ------------ | -------------- | -------------- | -------------- | -------------- | ------------------ |
-| Sin adaptar  | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ | 0.0                |
-| LoRA         | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_     |
-| QLoRA (bono) | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_     |
+| Método | JSON válido | Exact match | NLL | Perplejidad | Seg. entrenamiento |
+|---|---|---|---|---|---|
+| Sin adaptar | 0.00 | 0.00 | 0.611 | 1.84 | 0.0 |
+| **LoRA** | **1.00** | **0.35** | **0.104** | **1.11** | 159.7 |
+| QLoRA (bono) | 1.00 | 0.25 | 0.137 | 1.15 | 200.5 |
 
-Accuracy por campo (mejor modelo): _por llenar — ¿qué campos cuestan más?_
+El modelo base producía **0% de JSON válido** (ni siquiera el formato). LoRA
+alcanza **100% de formato válido** y **35% de extracción perfecta**, entrenando
+solo el **0.88%** de los parámetros (4.4 M de 498 M). QLoRA logra un ajuste
+cercano con la base cuantizada en NF4 (**988 MB → 741 MB**).
+
+**Accuracy por campo (LoRA):**
+
+| Campo | nombre | nube | ciudad | mascotas | profesión | tecnologías | hobby | cliente |
+|---|---|---|---|---|---|---|---|---|
+| Accuracy | 1.00 | 1.00 | 1.00 | 0.95 | 0.90 | 0.80 | 0.70 | 0.60 |
+
+El campo más difícil es **`cliente`** (0.60). El análisis de errores muestra que
+casi todos los fallos son el modelo "inventando" un cliente cuando la referencia
+es `null` (p. ej. predice una ciudad o un nombre genérico como cliente). Es
+decir, el exact match (0.35) está limitado sobre todo por no emitir `null` de
+forma fiable, no por extraer mal los campos presentes. Mejora directa: añadir
+más ejemplos de entrenamiento con campos nulos.
 
 ### 8.2 Matching
 
-| Métrica                               | Valor                                     |
-| -------------------------------------- | ----------------------------------------- |
-| Empates en top-1, solo jerarquía      | _por llenar (≈57 en análisis previo)_ |
-| Empates en top-1, híbrido             | _por llenar (esperado 0)_               |
-| Cobertura (mentees con recomendación) | _por llenar_                            |
-| Mentores distintos usados como top-1   | _por llenar / 20_                       |
+| Métrica | Valor |
+|---|---|
+| Empates en top-1, solo jerarquía | 57 |
+| Empates en top-1, híbrido | 0 |
+| Cobertura (mentees con recomendación) | 100% |
+| Mentores distintos usados como top-1 | 19 / 20 |
+
+La señal semántica justifica su presencia: elimina los 57 empates del cruce
+puramente estructurado. El análisis de sensibilidad (notebook §5.3) muestra que,
+al pasar de solo-jerarquía a híbrido, entre 30 y 36 de las 153 asignaciones de
+top-1 cambian según ALPHA.
 
 ### 8.3 Lectura de los resultados
 
-_Breve interpretación: ¿mejoró LoRA sobre la base? ¿cuánto? ¿el híbrido
-distribuye mejor la carga? ¿qué falla?_
+- **LoRA funciona y el salto es claro:** de 0% a 35% de exact match y de 0% a
+  100% de JSON válido, con un costo de entrenamiento de ~160 s en T4.
+- **QLoRA por debajo de LoRA aquí (0.25 vs 0.35):** la diferencia es de 2
+  perfiles sobre 20; con un test tan pequeño es ruido de muestra, no una
+  conclusión de que QLoRA sea peor. En calidad de formato y en varios campos
+  son equivalentes.
+- **El matching cumple su objetivo:** ranking explicable, cobertura total y
+  empates resueltos por la señal semántica.
+
+### 8.4 (plantilla para futuras corridas)
+
+| Método | JSON válido | Exact match | NLL | Perplejidad | Seg. entrenamiento |
+|---|---|---|---|---|---|
+| Sin adaptar | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ | 0.0 |
+| LoRA | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ |
+| QLoRA (bono) | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ | _por llenar_ |
+
+Métricas de matching a reportar: empates en top-1 (solo jerarquía vs híbrido),
+cobertura y nº de mentores distintos usados como top-1.
 
 ---
 
@@ -362,14 +400,17 @@ muy lento.
 
 - **Semilla fija** `SEED=42` controla: selección de la partición, barajado del
   entrenamiento e inicialización. Resultados repetibles entre corridas.
-- **Versiones fijadas** en la celda de instalación: `transformers==5.19.0`,
-  `peft==0.21.2`, `accelerate==1.15.0`, `bitsandbytes==0.49.2`,
-  `torch>=2.6`, `sentence-transformers>=3,<4`.
 - **Revisión del modelo fijada** (`REVISION=...`) para que Hugging Face descargue
   siempre la misma versión de Qwen2.5-0.5B.
 - **Tiempo estimado:** unos minutos de entrenamiento en GPU T4 (LoRA + QLoRA).
-- **Advertencia:** Colab actualiza paquetes con el tiempo; si una versión fijada
-  deja de resolver, puede requerir ajuste.
+- **Dependencias en Colab:** Colab trae `torchao` preinstalado en una versión que
+  puede chocar con `peft`. Si aparece un `ImportError` de torchao, ejecutar
+  `%pip uninstall -y torchao` antes de instalar el resto (igual que en el
+  laboratorio de LoRA/QLoRA del curso) y **reiniciar la sesión**.
+- **Advertencia:** Colab actualiza paquetes con el tiempo; fijar versiones
+  incompatibles entre `transformers` y `sentence-transformers` provoca
+  `ResolutionImpossible`. Si ocurre, instalar sin fijar versiones y dejar que
+  pip resuelva un conjunto compatible.
 
 ---
 
