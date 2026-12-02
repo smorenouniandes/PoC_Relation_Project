@@ -39,8 +39,13 @@ El PLN interviene en dos puntos:
 
 1. Sube `proyecto_matching_mentores.ipynb` a [Colab](https://colab.research.google.com/).
 2. Activa **GPU T4**.
-3. **Ejecutar todo** y sube los archivos `data/train_json.jsonl` y
+3. Ejecuta la **celda de instalación** (sección 0) y, cuando Colab lo pida,
+   **reinicia la sesión**.
+4. **Ejecutar todo** y sube los archivos `data/train_json.jsonl` y
    `data/mentors_with_text_json.jsonl` cuando se soliciten.
+
+> El paso de **reiniciar la sesión** tras instalar es el error más común si se
+> omite. Guía detallada en [`COMO_EJECUTAR.md`](./COMO_EJECUTAR.md).
 
 ## Estructura
 

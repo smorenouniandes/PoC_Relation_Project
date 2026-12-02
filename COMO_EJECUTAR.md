@@ -1,35 +1,91 @@
-# Cómo ejecutar el notebook en Google Colab
+# Cómo ejecutar el notebook
 
-Entregable: `proyecto_matching_mentores.ipynb`
 Matching Mentor–Mentee con PLN · ISIS 4221 · Proyecto PRO 10
 
-## Pasos
+Hay dos notebooks con el mismo código:
 
-1. Abre [Google Colab](https://colab.research.google.com/) y sube
-   `proyecto_matching_mentores.ipynb` (**Archivo → Subir notebook**).
+- **`proyecto_matching_mentores_ejecutado.ipynb`** — ya ejecutado, con todas las
+  salidas visibles. Es el que se entrega y se revisa.
+- **`proyecto_matching_mentores.ipynb`** — versión limpia, para volver a
+  ejecutar desde cero.
 
-2. Activa GPU: **Entorno de ejecución → Cambiar tipo de entorno → T4 GPU**.
-   La GPU es necesaria para el entrenamiento LoRA y el bono QLoRA.
+Para **reproducir** el ejercicio, usa la versión limpia siguiendo los pasos de
+abajo. Para solo **ver los resultados**, abre la versión ejecutada.
 
-3. Ejecuta las celdas en orden (**Entorno de ejecución → Ejecutar todo**).
-   La primera celda de datos abrirá un diálogo para subir **dos archivos**:
-   - `train_json.jsonl` (153 mentees)
-   - `mentors_with_text_json.jsonl` (20 mentores)
+---
 
-   Ambos están en la carpeta `data/` de este repositorio.
+## Ejecución en Google Colab (recomendado)
 
-4. Espera a que termine. En T4 el entrenamiento completo toma unos minutos.
+### 1. Subir el notebook
+Abre [Google Colab](https://colab.research.google.com/) y sube
+`proyecto_matching_mentores.ipynb` (**Archivo → Subir notebook**).
 
-## Notas
+### 2. Activar GPU
+**Entorno de ejecución → Cambiar tipo de entorno → T4 GPU.**
+La GPU es necesaria para el entrenamiento LoRA y el bono QLoRA.
 
-- **Prueba rápida:** en la celda de setup, cambia `QUICK = ...` por
-  `QUICK = True` (o define la variable de entorno `QUICK=1`) para reducir el
-  número de épocas y validar el flujo antes de la corrida final.
-- **Sin GPU:** el notebook corre el análisis de datos, la representación y el
-  matching, pero se salta el entrenamiento QLoRA (requiere `bitsandbytes` en
-  CUDA) y el entrenamiento LoRA sería muy lento. Usa GPU para la entrega.
-- **Entrega:** guarda el notebook **ya ejecutado**, con todas las salidas
-  visibles (es lo que pide la rúbrica).
+### 3. Instalar dependencias (primera celda, sección 0)
+La primera celda de código desinstala `torchao` (la versión de Colab choca con
+`peft`) e instala el resto dejando que pip resuelva versiones compatibles.
+Ejecútala.
+
+> ⚠️ **Paso crítico:** tras instalar, Colab suele pedir **reiniciar la sesión**
+> (sale un botón "Restart session", o ve a *Entorno de ejecución → Reiniciar
+> sesión*). **Reinicia** y luego continúa. Si no reinicias, puede aparecer un
+> `ImportError` de torchao o conflictos de versiones ya cargadas.
+
+### 4. Ejecutar todo
+Después de reiniciar, usa **Entorno de ejecución → Ejecutar todo**.
+
+Una de las primeras celdas (sección 1) abrirá un diálogo para subir **dos
+archivos** de la carpeta `data/` de este repositorio:
+- `train_json.jsonl` (153 mentees)
+- `mentors_with_text_json.jsonl` (20 mentores)
+
+### 5. Esperar y guardar
+En T4 el entrenamiento (LoRA + QLoRA) toma unos minutos. Al terminar, guarda el
+notebook **con las salidas visibles** (es lo que pide la rúbrica):
+**Archivo → Descargar → Descargar .ipynb**.
+
+---
+
+## Orden correcto, en resumen
+
+```
+1. Subir notebook  →  2. GPU T4  →  3. Celda de instalación
+→  REINICIAR SESIÓN  →  4. Ejecutar todo (subir los 2 JSONL cuando se pida)
+→  5. Guardar con salidas
+```
+
+El reinicio de sesión entre el paso 3 y el 4 es el error más común si se omite.
+
+---
+
+## Opciones y notas
+
+- **Prueba rápida:** el notebook lee `QUICK` de una variable de entorno. Para
+  activarlo, en la celda de setup reemplaza la línea
+  `QUICK = os.environ.get("QUICK", "0") == "1"` por `QUICK = True`. Reduce las
+  épocas de entrenamiento para validar el flujo rápido antes de la corrida real.
+- **Sin GPU:** corren datos, representación y matching, pero el bono QLoRA se
+  omite (necesita `bitsandbytes` en CUDA) y LoRA sería muy lento. Usa GPU.
+- **Fijar versiones exactas (opcional):** para reproducibilidad estricta, tras
+  instalar ejecuta `!pip freeze > requirements.lock.txt` y guarda ese archivo.
+
+---
+
+## Ejecución local (alternativa)
+
+Requiere una GPU NVIDIA para el entrenamiento. Instalar dependencias:
+
+```bash
+pip install -r requirements.txt
+```
+
+y abrir el notebook con Jupyter. La celda de subida detecta los archivos en
+`data/` automáticamente si ejecutas desde la raíz del repositorio.
+
+---
 
 ## Qué contiene el notebook
 
@@ -40,6 +96,8 @@ Matching Mentor–Mentee con PLN · ISIS 4221 · Proyecto PRO 10
 4. Cálculo del matching (jerarquía ponderada + similitud semántica)
 5. Evaluación (extracción cuantitativa; matching cualitativo + sensibilidad)
 6. Conclusiones
+
+---
 
 ## Reproducir el texto sintético de mentores (opcional)
 
