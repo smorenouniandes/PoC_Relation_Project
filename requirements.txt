@@ -1,0 +1,35 @@
+# Dependencias del proyecto de matching mentor-mentee.
+#
+# Se dejan SIN versión fija a propósito: fijar versiones concretas de
+# transformers y sentence-transformers producía conflictos de resolución en
+# Google Colab. Dejar que pip resuelva un conjunto compatible es lo que funciona.
+#
+# Instalación local:
+#     pip install -r requirements.txt
+#
+# En Google Colab, además, desinstalar torchao antes (choca con peft):
+#     %pip uninstall -y torchao
+#
+# Para congelar las versiones EXACTAS con las que se ejecutó, correr en el
+# entorno que funcionó:
+#     pip freeze > requirements.lock.txt
+
+# --- Modelo y fine-tuning (LoRA/QLoRA) ---
+torch>=2.6
+transformers
+peft
+accelerate
+bitsandbytes          # QLoRA (NF4); requiere GPU CUDA
+
+# --- Representación de perfiles ---
+sentence-transformers # embeddings semánticos preentrenados
+scikit-learn          # TF-IDF + similitud de coseno
+
+# --- Datos y visualización ---
+pandas
+numpy
+matplotlib
+
+# --- Notebook ---
+nbformat
+ipykernel

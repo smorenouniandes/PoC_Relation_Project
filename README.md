@@ -48,6 +48,7 @@ El PLN interviene en dos puntos:
 proyecto_matching_mentores_ejecutado.ipynb   ← entregable (con resultados)
 proyecto_matching_mentores.ipynb             ← versión limpia (sin salidas)
 ARQUITECTURA.md · COMO_EJECUTAR.md · README.md ← documentación
+requirements.txt                             ← dependencias
 data/
 ├── train_json.jsonl                ← 153 mentees (text + label)
 ├── mentors_json.jsonl              ← 20 mentores (solo label)

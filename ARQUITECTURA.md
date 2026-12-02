@@ -351,6 +351,7 @@ muy lento.
 ├── README.md                          # portada e índice
 ├── ARQUITECTURA.md                    # este documento
 ├── COMO_EJECUTAR.md                   # instrucciones de Colab
+├── requirements.txt                   # dependencias
 └── data/
     ├── train_json.jsonl               # 153 mentees (text + label)
     ├── mentors_json.jsonl             # 20 mentores (solo label) — entrada del generador
